@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Voucher Details</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="details-page">
+
+    <div class="container">
+
+        <h1 class="screen-only">PAYMENT VOUCHER DETAILS</h1>
+
+        <p id="detailsMessage" class="screen-only">
+            Loading voucher details...
+        </p>
+
+        <div id="voucherDetails"
+             class="voucher-preview"
+             style="display:none;">
+
+            <div class="preview-header">
+                <p class="eyebrow">PAYMENT MANAGEMENT SYSTEM</p>
+                <h1>PAYMENT REQUEST VOUCHER</h1>
+                <p>Payment Details & Approval Record</p>
+            </div>
+
+            <h2>Request Information</h2>
+
+            <table>
+                <tr><td>Requestor</td><td id="dRequestor"></td></tr>
+                <tr><td>Company</td><td id="dCompany"></td></tr>
+                <tr><td>Date</td><td id="dDate"></td></tr>
+                <tr><td>Project / Site</td><td id="dSite"></td></tr>
+                <tr><td>Paid To</td><td id="dPaidTo"></td></tr>
+                <tr><td>Purpose</td><td id="dPurpose"></td></tr>
+                <tr><td>Amount</td><td id="dAmount"></td></tr>
+            </table>
+
+            <h2>Payment Information</h2>
+
+            <table>
+                <tr><td>Payment Mode</td><td id="dPaymentMode"></td></tr>
+                <tr><td>Bank Holder</td><td id="dBankHolder"></td></tr>
+                <tr><td>Account Number</td><td id="dAccountNo"></td></tr>
+                <tr><td>IFSC Code</td><td id="dIFSC"></td></tr>
+                <tr><td>Branch</td><td id="dBranch"></td></tr>
+            </table>
+
+            <h2>Verification & Approval</h2>
+
+            <table>
+                <tr><td>Checked By</td><td id="dCheckedBy"></td></tr>
+                <tr><td>Checked Date</td><td id="dCheckedDate"></td></tr>
+                <tr><td>Approved By</td><td id="dApprovedBy"></td></tr>
+                <tr><td>Approved Date</td><td id="dApprovedDate"></td></tr>
+            </table>
+
+            <div class="signature-area">
+                <div>Requestor Signature</div>
+                <div>Checked By</div>
+                <div>Approved By</div>
+            </div>
+
+            <div class="preview-actions screen-only">
+
+                <button type="button" onclick="window.print()">
+                    Print Voucher
+                </button>
+
+                <a href="view-vouchers.html" class="view-link">
+                    Back to Vouchers
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script type="module" src="voucher-details.js"></script>
+
+</body>
+</html>

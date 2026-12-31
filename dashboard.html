@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment Voucher Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container dashboard-container">
+
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">PAYMENT MANAGEMENT SYSTEM</p>
+            <h1>Dashboard</h1>
+            <p class="subtitle">Welcome to Payment Voucher Management</p>
+        </div>
+
+        <button type="button"
+                onclick="window.location.href='index.html'">
+            + Create Voucher
+        </button>
+    </header>
+    
+
+<!-- DATE FILTER SECTION -->
+
+<section class="form-section date-filter-section">
+
+    <div class="dashboard-section-header">
+        <div>
+            <h2>Filter Dashboard by Date</h2>
+            <p>Select date range to view payment records</p>
+        </div>
+    </div>
+
+    <div class="date-filter-controls">
+
+        <div class="form-group">
+            <label for="fromDate">From Date</label>
+            <input type="date" id="fromDate">
+        </div>
+
+        <div class="form-group">
+            <label for="toDate">To Date</label>
+            <input type="date" id="toDate">
+        </div>
+
+        <button type="button" id="filterDateBtn">
+            Apply Filter
+        </button>
+
+        <button type="button" id="resetDateBtn">
+            Reset
+        </button>
+
+    </div>
+
+    <p id="dateFilterMessage"></p>
+
+</section>
+
+    <!-- SUMMARY CARDS -->
+
+    <section class="dashboard-cards">
+
+        <div class="dashboard-card">
+            <p>Total Vouchers</p>
+            <h2 id="totalVouchers">Loading...</h2>
+            <span>All submitted vouchers</span>
+        </div>
+
+        <div class="dashboard-card amount-card">
+            <p>Total Payment Amount</p>
+            <h2 id="totalAmount">Loading...</h2>
+            <span>Total voucher value</span>
+        </div>
+
+    </section>
+
+    <!-- RECENT VOUCHERS -->
+
+    <section class="form-section dashboard-table-section">
+
+        <div class="dashboard-section-header">
+            <div>
+                <h2>Recent Vouchers</h2>
+                <p>Latest payment voucher records</p>
+            </div>
+
+            <a href="view-vouchers.html" class="view-link">
+                View All
+            </a>
+        </div>
+
+        <p id="dashboardMessage">Loading vouchers...</p>
+
+        <div class="table-wrapper">
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>Requestor</th>
+                        <th>Company</th>
+                        <th>Date</th>
+                        <th>Paid To</th>
+                        <th>Amount</th>
+                        <th>Payment Mode</th>
+                    </tr>
+                </thead>
+
+                <tbody id="recentVoucherBody">
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+    <button type="button" id="logoutBtn" class="reset-btn">
+        Logout
+    </button>
+
+</div>
+
+<script type="module" src="dashboard.js"></script>
+
+</body>
+</html>

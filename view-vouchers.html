@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View All Vouchers</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>ALL PAYMENT VOUCHERS</h1>
+
+        <p id="voucherMessage">Loading vouchers...</p>
+
+        <table border="1" width="100%">
+            <thead>
+                <tr>
+                    <th>Requestor</th>
+                    <th>Company</th>
+                    <th>Date</th>
+                    <th>Paid To</th>
+                    <th>Amount</th>
+                    <th>Payment Mode</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            
+
+<!-- SEARCH VOUCHERS -->
+
+<div class="search-section">
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search by Requestor, Company, Paid To..."
+    >
+
+    <button type="button" id="searchBtn">
+        Search
+    </button>
+
+    <button type="button" id="clearSearchBtn">
+        Clear
+    </button>
+
+</div>
+
+<p id="searchMessage"></p>
+
+            <tbody id="voucherTableBody">
+            </tbody>
+        </table>
+
+    </div>
+
+    <script type="module" src="view-vouchers.js"></script>
+
+</body>
+</html>
