@@ -1,12 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>View All Vouchers</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="container">
@@ -18,6 +19,7 @@
         <table border="1" width="100%">
             <thead>
                 <tr>
+                    <th>Voucher Number</th>
                     <th>Requestor</th>
                     <th>Company</th>
                     <th>Date</th>
@@ -27,29 +29,29 @@
                     <th>Action</th>
                 </tr>
             </thead>
-            
 
-<!-- SEARCH VOUCHERS -->
 
-<div class="search-section">
+            <!-- SEARCH VOUCHERS -->
 
-    <input
-        type="text"
-        id="searchInput"
-        placeholder="Search by Requestor, Company, Paid To..."
-    >
+            <div class="search-section">
 
-    <button type="button" id="searchBtn">
-        Search
-    </button>
+                <input type="text" id="searchInput" placeholder="Search by Requestor, Company, Paid To...">
 
-    <button type="button" id="clearSearchBtn">
-        Clear
-    </button>
+                <button type="button" id="searchBtn">
+                    Search
+                </button>
 
-</div>
+                <button type="button" id="clearSearchBtn">
+                    Clear
+                </button>
 
-<p id="searchMessage"></p>
+                <button type="button" id="exportExcelBtn">
+                    Export to Excel
+                </button>
+
+            </div>
+
+            <p id="searchMessage"></p>
 
             <tbody id="voucherTableBody">
             </tbody>
@@ -57,7 +59,10 @@
 
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script type="module" src="view-vouchers.js"></script>
 
+
 </body>
+
 </html>

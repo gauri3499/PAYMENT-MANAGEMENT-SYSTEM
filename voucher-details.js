@@ -13,10 +13,21 @@ import {
 const message = document.getElementById("detailsMessage");
 const details = document.getElementById("voucherDetails");
 
-// Get Voucher ID from URL
 const params = new URLSearchParams(window.location.search);
 const voucherId = params.get("id");
 
+const editButton = document.getElementById("editVoucherBtn");
+const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+
+// EDIT VOUCHER
+if (editButton) {
+    editButton.addEventListener("click", () => {
+        window.location.href =
+            "voucher.html?id=" + encodeURIComponent(voucherId);
+    });
+}
+
+// LOAD VOUCHER DETAILS
 onAuthStateChanged(auth, async (user) => {
 
     if (!user) {
@@ -30,7 +41,6 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     try {
-
         const voucherRef = doc(db, "payment_vouchers", voucherId);
         const voucherSnap = await getDoc(voucherRef);
 
@@ -42,6 +52,7 @@ onAuthStateChanged(auth, async (user) => {
         const voucher = voucherSnap.data();
 
         const fields = {
+            dVoucherNumber: voucher.voucherNumber || "N/A",
             dRequestor: voucher.requestor,
             dCompany: voucher.company,
             dDate: voucher.date,
@@ -61,25 +72,86 @@ onAuthStateChanged(auth, async (user) => {
         };
 
         for (const id in fields) {
-            document.getElementById(id).textContent =
-                fields[id] ?? "";
-        }
+            const element = document.getElementById(id);
 
-        // details.style.display = "block";
-        // message.textContent = "Voucher details loaded successfully!";
+            if (element) {
+                element.textContent = fields[id] ?? "";
+            }
+        }
 
         details.style.display = "block";
         message.textContent = "Voucher details loaded successfully!";
 
-        setTimeout(() => {
-        window.dispatchEvent(new Event("voucher-loaded"));
-        }, 300);
-
     } catch (error) {
-
         console.error(error);
         message.textContent = "Error: " + error.message;
-
     }
-
 });
+
+// DOWNLOAD VOUCHER AS PDF
+if (downloadPdfBtn) {
+
+    downloadPdfBtn.addEventListener("click", async () => {
+
+        if (typeof html2pdf === "undefined") {
+            alert("PDF library not loaded. Please refresh the page.");
+            return;
+        }
+
+        const voucherNumber =
+            document.getElementById("dVoucherNumber").textContent.trim();
+
+        const filename =
+            (voucherNumber || "Payment_Voucher") + ".pdf";
+
+        try {
+            downloadPdfBtn.disabled = true;
+            downloadPdfBtn.textContent = "Generating PDF...";
+
+            details.classList.add("pdf-export-mode");
+
+            const options = {
+                margin: 8,
+                filename: filename,
+
+                image: {
+                    type: "jpeg",
+                    quality: 0.98
+                },
+
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    scrollY: 0
+                },
+
+                jsPDF: {
+                    unit: "mm",
+                    format: "a4",
+                    orientation: "portrait"
+                },
+
+                pagebreak: {
+                    mode: ["avoid-all"]
+                }
+            };
+
+            await html2pdf()
+                .set(options)
+                .from(details)
+                .save();
+
+        } catch (error) {
+            console.error("PDF Error:", error);
+            alert("PDF download failed: " + error.message);
+
+        } finally {
+            details.classList.remove("pdf-export-mode");
+
+            downloadPdfBtn.disabled = false;
+            downloadPdfBtn.textContent = "Download PDF";
+        }
+
+    });
+
+}

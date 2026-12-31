@@ -1,10 +1,13 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Voucher Details</title>
+
+    <title>Payment Request Voucher</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -12,63 +15,146 @@
 
     <div class="container">
 
-        <h1 class="screen-only">PAYMENT VOUCHER DETAILS</h1>
-
         <p id="detailsMessage" class="screen-only">
             Loading voucher details...
         </p>
 
-        <div id="voucherDetails"
-             class="voucher-preview"
+        <div id="voucherDetails" class="traditional-voucher"
              style="display:none;">
 
-            <div class="preview-header">
-                <p class="eyebrow">PAYMENT MANAGEMENT SYSTEM</p>
+            <div class="traditional-header">
                 <h1>PAYMENT REQUEST VOUCHER</h1>
-                <p>Payment Details & Approval Record</p>
             </div>
 
-            <h2>Request Information</h2>
+            <h2>Request By:</h2>
 
-            <table>
-                <tr><td>Requestor</td><td id="dRequestor"></td></tr>
-                <tr><td>Company</td><td id="dCompany"></td></tr>
-                <tr><td>Date</td><td id="dDate"></td></tr>
-                <tr><td>Project / Site</td><td id="dSite"></td></tr>
-                <tr><td>Paid To</td><td id="dPaidTo"></td></tr>
-                <tr><td>Purpose</td><td id="dPurpose"></td></tr>
-                <tr><td>Amount</td><td id="dAmount"></td></tr>
-            </table>
+            <div class="request-information">
 
-            <h2>Payment Information</h2>
+                <p><strong>Requestor Name:</strong>
+                    <span id="dRequestor"></span>
+                </p>
 
-            <table>
-                <tr><td>Payment Mode</td><td id="dPaymentMode"></td></tr>
-                <tr><td>Bank Holder</td><td id="dBankHolder"></td></tr>
-                <tr><td>Account Number</td><td id="dAccountNo"></td></tr>
-                <tr><td>IFSC Code</td><td id="dIFSC"></td></tr>
-                <tr><td>Branch</td><td id="dBranch"></td></tr>
-            </table>
+                <p><strong>Company Name:</strong>
+                    <span id="dCompany"></span>
+                </p>
 
-            <h2>Verification & Approval</h2>
+                <p><strong>Date:</strong>
+                    <span id="dDate"></span>
+                </p>
 
-            <table>
-                <tr><td>Checked By</td><td id="dCheckedBy"></td></tr>
-                <tr><td>Checked Date</td><td id="dCheckedDate"></td></tr>
-                <tr><td>Approved By</td><td id="dApprovedBy"></td></tr>
-                <tr><td>Approved Date</td><td id="dApprovedDate"></td></tr>
-            </table>
+                <p><strong>Site Name:</strong>
+                    <span id="dSite"></span>
+                </p>
 
-            <div class="signature-area">
-                <div>Requestor Signature</div>
-                <div>Checked By</div>
-                <div>Approved By</div>
+                <p><strong>Paid To:</strong>
+                    <span id="dPaidTo"></span>
+                </p>
+
+                <p><strong>Purpose of Request:</strong>
+                    <span id="dPurpose"></span>
+                </p>
+
             </div>
+
+            <div class="amount-section">
+                <strong>Amount (₹):</strong>
+                <span id="dAmount"></span>
+            </div>
+
+            <div class="payment-information">
+
+                <p><strong>Mode of Payment:</strong></p>
+
+                <p id="dPaymentMode"></p>
+
+                <p>
+                    <strong>Bank Holder Name:</strong>
+                    <span id="dBankHolder"></span>
+                </p>
+
+                <p>
+                    <strong>Account No.:</strong>
+                    <span id="dAccountNo"></span>
+                </p>
+
+                <p>
+                    <strong>IFSC Code:</strong>
+                    <span id="dIFSC"></span>
+                </p>
+
+                <p>
+                    <strong>Branch Name:</strong>
+                    <span id="dBranch"></span>
+                </p>
+
+            </div>
+
+            <div class="approval-information">
+
+                <div class="approval-block">
+
+                    <h3>Checked By</h3>
+
+                    <p>
+                        <strong>Name:</strong>
+                        <span id="dCheckedBy"></span>
+                    </p>
+
+                    <p>
+                        <strong>Date:</strong>
+                        <span id="dCheckedDate"></span>
+                    </p>
+
+                    <p><strong>Signature:</strong></p>
+
+                    <div class="signature-line"></div>
+
+                </div>
+
+                <div class="approval-block">
+
+                    <h3>Approved By</h3>
+
+                    <p>
+                        <strong>Name:</strong>
+                        <span id="dApprovedBy"></span>
+                    </p>
+
+                    <p>
+                        <strong>Date:</strong>
+                        <span id="dApprovedDate"></span>
+                    </p>
+
+                    <p><strong>Signature:</strong></p>
+
+                    <div class="signature-line"></div>
+
+                </div>
+
+            </div>
+
+            <p class="voucher-note">
+                (If the previous week's expenses are not submitted,
+                the next week's expenses will not be paid.)
+            </p>
+
+            <p class="voucher-number">
+                Voucher No: <span id="dVoucherNumber"></span>
+            </p>
 
             <div class="preview-actions screen-only">
 
-                <button type="button" onclick="window.print()">
+                <button type="button" id="editVoucherBtn">
+                    Edit Voucher
+                </button>
+
+                <button type="button" id="printVoucherBtn"
+                    onclick="window.print()">
                     Print Voucher
+                </button>
+
+                <button type="button" id="downloadPdfBtn">
+                    Download PDF
                 </button>
 
                 <a href="view-vouchers.html" class="view-link">
@@ -80,6 +166,8 @@
         </div>
 
     </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <script type="module" src="voucher-details.js"></script>
 

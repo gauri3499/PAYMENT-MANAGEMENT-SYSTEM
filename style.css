@@ -984,4 +984,217 @@ button {
     }
 }
 
+/* ==================================
+   TRADITIONAL PAYMENT VOUCHER DESIGN
+================================== */
+
+.traditional-voucher {
+    width: 100%;
+    max-width: 850px;
+    margin: 20px auto;
+    padding: 45px 55px;
+    background: #ffffff;
+    color: #222222;
+    font-family: "Times New Roman", serif;
+    border: 1px solid #dddddd;
+}
+
+.traditional-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.traditional-header h1 {
+    font-size: 27px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #111111;
+}
+
+.traditional-voucher h2 {
+    font-size: 23px;
+    margin-bottom: 22px;
+    color: #111111;
+}
+
+.request-information p {
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 8px;
+}
+
+.request-information strong,
+.payment-information strong,
+.approval-block strong {
+    font-weight: bold;
+}
+
+.amount-section {
+    margin-top: 25px;
+    padding: 18px 0;
+    border-top: 1px solid #999999;
+    border-bottom: 1px solid #999999;
+    font-size: 17px;
+}
+
+.payment-information {
+    margin-top: 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #999999;
+}
+
+.payment-information p {
+    font-size: 15px;
+    line-height: 1.8;
+    margin-bottom: 7px;
+}
+
+.approval-information {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    margin-top: 30px;
+}
+
+.approval-block h3 {
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.approval-block p {
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.signature-line {
+    width: 85%;
+    height: 35px;
+    border-bottom: 1px solid #555555;
+    margin-top: 5px;
+}
+
+.voucher-note {
+    margin-top: 30px;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.voucher-number {
+    margin-top: 15px;
+    font-size: 11px;
+    color: #555555;
+}
+
+.traditional-voucher .preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+    font-family: Arial, sans-serif;
+}
+
+
+/* PDF COMPACT DESIGN */
+
+.pdf-export-mode {
+    width: 190mm !important;
+    max-width: 190mm !important;
+    margin: 0 !important;
+    padding: 8mm !important;
+    border: none !important;
+    background: #ffffff !important;
+}
+
+.pdf-export-mode .traditional-header {
+    margin-bottom: 18px !important;
+}
+
+.pdf-export-mode .traditional-header h1 {
+    font-size: 23px !important;
+}
+
+.pdf-export-mode h2 {
+    font-size: 19px !important;
+    margin-bottom: 12px !important;
+}
+
+.pdf-export-mode .request-information p {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    margin-bottom: 5px !important;
+}
+
+.pdf-export-mode .amount-section {
+    margin-top: 15px !important;
+    padding: 12px 0 !important;
+    font-size: 15px !important;
+}
+
+.pdf-export-mode .payment-information {
+    margin-top: 15px !important;
+    padding-bottom: 10px !important;
+}
+
+.pdf-export-mode .payment-information p {
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    margin-bottom: 5px !important;
+}
+
+.pdf-export-mode .approval-information {
+    margin-top: 20px !important;
+    gap: 20px !important;
+}
+
+.pdf-export-mode .approval-block h3 {
+    font-size: 14px !important;
+}
+
+.pdf-export-mode .approval-block p {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+}
+
+.pdf-export-mode .signature-line {
+    height: 25px !important;
+}
+
+.pdf-export-mode .voucher-note {
+    margin-top: 20px !important;
+    font-size: 11px !important;
+}
+
+.pdf-export-mode .preview-actions {
+    display: none !important;
+}
+
+@media print {
+    .details-page {
+        background: white !important;
+        padding: 0 !important;
+    }
+
+    .details-page .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .details-page .screen-only {
+        display: none !important;
+    }
+
+    .details-page .traditional-voucher {
+        border: none !important;
+        margin: 0 !important;
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+}
+
 

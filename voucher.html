@@ -27,9 +27,17 @@
             <section class="form-section">
                 <div class="section-heading">
                     <span class="section-number">01</span>
+
                     <div>
                         <h2>Request Information</h2>
                         <p>Enter payment request details</p>
+
+                        <div class="form-group">
+                            <label for="voucherNumber">Voucher Number</label>
+
+                            <input type="text" id="voucherNumber" placeholder="Generating Voucher Number..." readonly>
+                        </div>
+
                     </div>
                 </div>
 
@@ -185,6 +193,10 @@
                 <p>Payment Details & Approval Record</p>
             </div>
 
+            <tr>
+                <td>Voucher Number</td>
+                <td id="vVoucherNumber"></td>
+            </tr>
             <h2>Request Information</h2>
 
             <table>
@@ -285,6 +297,3 @@
 </body>
 
 </html>
-
-
-
