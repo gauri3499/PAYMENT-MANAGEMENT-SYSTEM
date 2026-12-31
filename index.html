@@ -1,293 +1,67 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <!-- <meta http-equiv="refresh" content="0; url=login.html"> -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Voucher Management</title>
+    <title>Payment Voucher - Login</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body class="auth-page">
 
-    <p>Redirecting to Login Page...</p>
-    <!-- <script>
-        window.location.replace("login.html");
-    </script> -->
-    <div class="container">
+    <div class="auth-container">
 
-        <header class="page-header">
-            <div>
-                <h1>Payment Request Voucher</h1>
-                <p class="subtitle">Create and manage your payment requests</p>
+        <div class="auth-card">
+
+            <div class="auth-logo">
+                <div class="auth-logo-icon">₹</div>
+                <p>PAYMENT MANAGEMENT SYSTEM</p>
             </div>
 
-            <a href="view-vouchers.html" class="view-link">
-                View All Vouchers
-            </a>
-        </header>
-
-        <form id="voucherForm" style="display:none;">
-
-            <section class="form-section">
-                <div class="section-heading">
-                    <span class="section-number">01</span>
-                    <div>
-                        <h2>Request Information</h2>
-                        <p>Enter payment request details</p>
-                    </div>
-                </div>
-
-                <div class="form-grid">
-
-                    <div class="form-group">
-                        <label for="requestor">Requestor Name *</label>
-                        <input type="text" id="requestor" placeholder="Enter requestor name" required>
-                    </div>
-
-
-                    <div class="form-group">
-                        <label for="company">Company Name</label>
-                        <input type="text" id="company" value="Tejfire Safety India Pvt Ltd" readonly>
-                    </div>
-
-                    <!-- <div class="form-group">
-                        <label for="company">Company *</label>
-                        <input type="text" id="company" placeholder="Enter company name" required>
-                    </div> -->
-
-                    <div class="form-group">
-                        <label for="date">Voucher Date *</label>
-                        <input type="date" id="date" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="site">Project / Site *</label>
-                        <input type="text" id="site" placeholder="Enter project or site name" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="paidTo">Paid To *</label>
-                        <input type="text" id="paidTo" placeholder="Enter receiver name" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="amount">Amount (INR) *</label>
-                        <input type="number" id="amount" placeholder="Enter amount" min="0" step="0.01" required>
-                    </div>
-
-                    <div class="form-group full-width">
-                        <label for="purpose">Purpose / Description *</label>
-                        <textarea id="purpose" rows="3" placeholder="Enter payment purpose" required></textarea>
-                    </div>
-
-                </div>
-            </section>
-
-            <section class="form-section">
-                <div class="section-heading">
-                    <span class="section-number">02</span>
-                    <div>
-                        <h2>Payment Information</h2>
-                        <p>Select payment mode and enter bank details</p>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Payment Mode *</label>
-
-                    <div class="payment-mode">
-                        <label class="radio-card">
-                            <input type="radio" name="paymentMode" value="Cash" required>
-                            <span>Cash</span>
-                        </label>
-
-                        <label class="radio-card">
-                            <input type="radio" name="paymentMode" value="Bank Transfer" required>
-                            <span>Bank Transfer</span>
-                        </label>
-
-                        <label class="radio-card">
-                            <input type="radio" name="paymentMode" value="Cheque" required>
-                            <span>Cheque</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="form-grid">
-
-                    <div class="form-group">
-                        <label for="bankHolder">Bank Account Holder</label>
-                        <input type="text" id="bankHolder" placeholder="Enter account holder name">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="accountNo">Account Number</label>
-                        <input type="text" id="accountNo" placeholder="Enter account number">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="ifsc">IFSC Code</label>
-                        <input type="text" id="ifsc" placeholder="Enter IFSC code">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="branch">Bank Branch</label>
-                        <input type="text" id="branch" placeholder="Enter bank branch">
-                    </div>
-
-                </div>
-            </section>
-
-            <section class="form-section">
-                <div class="section-heading">
-                    <span class="section-number">03</span>
-                    <div>
-                        <h2>Verification & Approval</h2>
-                        <p>Enter checking and approval details</p>
-                    </div>
-                </div>
-
-                <div class="form-grid">
-
-                    <div class="form-group">
-                        <label for="checkedBy">Checked By</label>
-                        <input type="text" id="checkedBy" placeholder="Enter checker name">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="checkedDate">Checked Date</label>
-                        <input type="date" id="checkedDate">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="approvedBy">Approved By</label>
-                        <input type="text" id="approvedBy" placeholder="Enter approver name">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="approvedDate">Approved Date</label>
-                        <input type="date" id="approvedDate">
-                    </div>
-
-                </div>
-            </section>
-
-            <div class="form-actions">
-                <button type="reset" class="reset-btn">Clear Form</button>
-                <button type="submit" class="submit-btn">Save Payment Voucher</button>
+            <div class="auth-heading">
+                <h1>Welcome Back!</h1>
+                <p>Login to manage your payment vouchers</p>
             </div>
 
-        </form>
-
-        <p id="message"></p>
-
-        <div id="voucherPreview" class="voucher-preview">
-
-            <div class="preview-header">
-                <p class="eyebrow">PAYMENT MANAGEMENT SYSTEM</p>
-                <h1>PAYMENT REQUEST VOUCHER</h1>
-                <p>Payment Details & Approval Record</p>
+            <div class="form-group">
+                <label for="loginEmail">Email Address</label>
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="Enter your email"
+                    required>
             </div>
 
-            <h2>Request Information</h2>
-
-            <table>
-                <tr>
-                    <td>Requestor</td>
-                    <td id="vRequestor"></td>
-                </tr>
-                <tr>
-                    <td>Company</td>
-                    <td id="vCompany"></td>
-                </tr>
-                <tr>
-                    <td>Date</td>
-                    <td id="vDate"></td>
-                </tr>
-                <tr>
-                    <td>Project / Site</td>
-                    <td id="vSite"></td>
-                </tr>
-                <tr>
-                    <td>Paid To</td>
-                    <td id="vPaidTo"></td>
-                </tr>
-                <tr>
-                    <td>Purpose</td>
-                    <td id="vPurpose"></td>
-                </tr>
-                <tr>
-                    <td>Amount</td>
-                    <td id="vAmount"></td>
-                </tr>
-            </table>
-
-            <h2>Payment Information</h2>
-
-            <table>
-                <tr>
-                    <td>Payment Mode</td>
-                    <td id="vMode"></td>
-                </tr>
-                <tr>
-                    <td>Bank Holder</td>
-                    <td id="vBankHolder"></td>
-                </tr>
-                <tr>
-                    <td>Account Number</td>
-                    <td id="vAccount"></td>
-                </tr>
-                <tr>
-                    <td>IFSC Code</td>
-                    <td id="vIFSC"></td>
-                </tr>
-                <tr>
-                    <td>Branch</td>
-                    <td id="vBranch"></td>
-                </tr>
-            </table>
-
-            <h2>Verification & Approval</h2>
-
-            <table>
-                <tr>
-                    <td>Checked By</td>
-                    <td id="vCheckedBy"></td>
-                </tr>
-                <tr>
-                    <td>Checked Date</td>
-                    <td id="vCheckedDate"></td>
-                </tr>
-                <tr>
-                    <td>Approved By</td>
-                    <td id="vApprovedBy"></td>
-                </tr>
-                <tr>
-                    <td>Approved Date</td>
-                    <td id="vApprovedDate"></td>
-                </tr>
-            </table>
-
-            <div class="signature-area">
-                <div>Requestor Signature</div>
-                <div>Checked By</div>
-                <div>Approved By</div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Enter your password"
+                    required>
             </div>
 
-            <div class="preview-actions screen-only">
-                <button type="button" onclick="window.print()">Print Voucher</button>
-                <a href="view-vouchers.html" class="view-link">Back to Vouchers</a>
+            <button type="button" id="loginBtn" class="auth-btn">
+                Login to Account
+            </button>
+
+            <p id="loginMessage" class="auth-message"></p>
+
+            <div class="auth-footer">
+                <p>Don't have an account?</p>
+                <a href="signup.html">Create New Account</a>
             </div>
 
         </div>
 
+        <p class="auth-copyright">
+            © 2026 Payment Management System
+        </p>
+
     </div>
 
-    <script type="module" src="script.js"></script>
-    <script type="module" src="auth-guard.js"></script>
+    <script type="module" src="login.js"></script>
 
 </body>
-
 </html>
