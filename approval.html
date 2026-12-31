@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Voucher Approval | Payment Management</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="approval-page">
+
+    <div class="container">
+
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">PAYMENT MANAGEMENT SYSTEM</p>
+                <h1>Voucher Approval</h1>
+                <p>Review and manage payment voucher requests.</p>
+            </div>
+
+            <a href="dashboard.html" class="btn">
+                Back to Dashboard
+            </a>
+        </header>
+
+        <section class="dashboard-card">
+
+            <h2>Pending Vouchers</h2>
+
+            <p id="approvalMessage">
+                Loading pending vouchers...
+            </p>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Voucher No.</th>
+                            <th>Date</th>
+                            <th>Requestor</th>
+                            <th>Paid To</th>
+                            <th>Amount</th>
+                            <th>Purpose</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="approvalTableBody">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <script type="module" src="approval.js"></script>
+
+</body>
+
+</html>

@@ -5,7 +5,10 @@ import {
     collection,
     getDocs,
     deleteDoc,
-    doc
+    doc,
+    getDoc,
+    query,
+    where
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
 import {
@@ -22,6 +25,7 @@ const searchMessage = document.getElementById("searchMessage");
 const exportExcelBtn = document.getElementById("exportExcelBtn");
 
 let allVouchers = [];
+let isAdmin = false;
 
 
 // DISPLAY VOUCHERS
@@ -60,13 +64,9 @@ function displayVouchers(vouchers) {
 
         });
 
-
-        // ACTION BUTTONS
-
         const actionCell = document.createElement("td");
 
-
-        // VIEW DETAILS BUTTON
+        // VIEW DETAILS
 
         const viewButton = document.createElement("button");
 
@@ -82,63 +82,60 @@ function displayVouchers(vouchers) {
         actionCell.appendChild(viewButton);
 
 
-        // DELETE BUTTON
+        // DELETE - ADMIN ONLY
 
-        const deleteButton = document.createElement("button");
+        if (isAdmin) {
 
-        deleteButton.textContent = "Delete";
-        deleteButton.classList.add("delete-btn");
+            const deleteButton = document.createElement("button");
 
-        deleteButton.addEventListener("click", async () => {
+            deleteButton.textContent = "Delete";
+            deleteButton.classList.add("delete-btn");
 
-            const confirmDelete = confirm(
-                "Are you sure you want to delete this voucher?"
-            );
+            deleteButton.addEventListener("click", async () => {
 
-            if (!confirmDelete) {
-                return;
-            }
-
-            try {
-
-                await deleteDoc(
-                    doc(db, "payment_vouchers", voucherId)
+                const confirmDelete = confirm(
+                    "Are you sure you want to delete this voucher?"
                 );
 
-                // Remove deleted voucher from local array
+                if (!confirmDelete) return;
 
-                allVouchers = allVouchers.filter(
-                    item => item.id !== voucherId
-                );
+                try {
 
-                // Refresh displayed vouchers
+                    await deleteDoc(
+                        doc(db, "payment_vouchers", voucherId)
+                    );
 
-                const searchValue = searchInput.value.trim();
+                    allVouchers = allVouchers.filter(
+                        item => item.id !== voucherId
+                    );
 
-                if (searchValue !== "") {
-                    searchVouchers();
-                } else {
-                    displayVouchers(allVouchers);
+                    const searchValue = searchInput.value.trim();
+
+                    if (searchValue !== "") {
+                        searchVouchers();
+                    } else {
+                        displayVouchers(allVouchers);
+                    }
+
+                    searchMessage.textContent =
+                        "Voucher deleted successfully!";
+
+                } catch (error) {
+
+                    console.error("Delete Error:", error);
+
+                    message.textContent =
+                        "Error deleting voucher: " + error.message;
+
                 }
 
-                searchMessage.textContent =
-                    "Voucher deleted successfully!";
+            });
 
-            } catch (error) {
+            actionCell.appendChild(deleteButton);
 
-                console.error("Delete Error:", error);
-
-                message.textContent =
-                    "Error deleting voucher: " + error.message;
-
-            }
-
-        });
-
-        actionCell.appendChild(deleteButton);
+        }
 
         row.appendChild(actionCell);
-
         tableBody.appendChild(row);
 
     });
@@ -171,18 +168,14 @@ function searchVouchers() {
         const voucher = item.data;
 
         return [
-
             voucher.voucherNumber,
             voucher.requestor,
             voucher.company,
             voucher.date,
             voucher.paidTo,
             voucher.paymentMode
-
         ].some((value) =>
-
             String(value ?? "").toLowerCase().includes(searchValue)
-
         );
 
     });
@@ -206,7 +199,8 @@ function clearSearch() {
 
 }
 
-// EXPORT VOUCHERS TO EXCEL
+
+// EXPORT TO EXCEL
 
 function exportToExcel() {
 
@@ -232,7 +226,6 @@ function exportToExcel() {
     });
 
     const worksheet = XLSX.utils.json_to_sheet(excelData);
-
     const workbook = XLSX.utils.book_new();
 
     XLSX.utils.book_append_sheet(
@@ -241,47 +234,70 @@ function exportToExcel() {
         "Payment Vouchers"
     );
 
-    XLSX.writeFile(
-        workbook,
-        "Payment_Vouchers.xlsx"
-    );
+    XLSX.writeFile(workbook, "Payment_Vouchers.xlsx");
 
 }
-// AUTHENTICATION AND FIREBASE DATA
+
+
+// AUTHENTICATION AND ROLE CHECK
 
 onAuthStateChanged(auth, async (user) => {
 
     if (!user) {
-
         window.location.href = "login.html";
         return;
-
     }
 
     try {
 
-        const querySnapshot = await getDocs(
-            collection(db, "payment_vouchers")
-        );
+        // Check user's role in Firestore
+
+        const roleRef = doc(db, "user_roles", user.uid);
+        const roleSnap = await getDoc(roleRef);
+
+        isAdmin = roleSnap.exists() &&
+            roleSnap.data().role === "admin";
+
+        // Load vouchers according to role
+
+        let voucherQuery;
+
+        if (isAdmin) {
+
+            voucherQuery = collection(db, "payment_vouchers");
+
+        } else {
+
+            voucherQuery = query(
+                collection(db, "payment_vouchers"),
+                where("userId", "==", user.uid)
+            );
+
+        }
+
+        const querySnapshot = await getDocs(voucherQuery);
 
         allVouchers = [];
 
         querySnapshot.forEach((documentSnapshot) => {
 
             allVouchers.push({
-
                 id: documentSnapshot.id,
                 data: documentSnapshot.data()
-
             });
 
         });
 
         displayVouchers(allVouchers);
 
+        console.log(
+            "Logged in role:",
+            isAdmin ? "Admin" : "Normal User"
+        );
+
     } catch (error) {
 
-        console.error(error);
+        console.error("Loading Error:", error);
 
         message.textContent =
             "Error loading vouchers: " + error.message;
@@ -296,16 +312,16 @@ onAuthStateChanged(auth, async (user) => {
 searchBtn.addEventListener("click", searchVouchers);
 
 clearSearchBtn.addEventListener("click", clearSearch);
+
 exportExcelBtn.addEventListener("click", exportToExcel);
+
 
 // ENTER KEY SEARCH
 
 searchInput.addEventListener("keydown", (event) => {
 
     if (event.key === "Enter") {
-
         searchVouchers();
-
     }
 
 });

@@ -17,7 +17,6 @@ import {
 const paymentForm = document.getElementById("voucherForm");
 const message = document.getElementById("message");
 
-// Check Edit Mode
 const params = new URLSearchParams(window.location.search);
 const editVoucherId = params.get("id");
 
@@ -27,15 +26,8 @@ let editDataLoaded = !editVoucherId;
 
 // Load Existing Voucher Data
 async function loadVoucherForEdit(voucherId) {
-
     try {
-
-        const voucherRef = doc(
-            db,
-            "payment_vouchers",
-            voucherId
-        );
-
+        const voucherRef = doc(db, "payment_vouchers", voucherId);
         const voucherSnap = await getDoc(voucherRef);
 
         if (!voucherSnap.exists()) {
@@ -67,16 +59,13 @@ async function loadVoucherForEdit(voucherId) {
         };
 
         for (const id in fields) {
-
             const element = document.getElementById(id);
 
             if (element) {
                 element.value = fields[id] ?? "";
             }
-
         }
 
-        // Load Payment Mode
         const paymentMode = document.querySelector(
             `input[name="paymentMode"][value="${voucher.paymentMode}"]`
         );
@@ -93,23 +82,18 @@ async function loadVoucherForEdit(voucherId) {
 
         submitButton.textContent = "Update Voucher";
 
-        message.textContent = "Edit Mode: Existing voucher loaded successfully.";
+        message.textContent =
+            "Edit Mode: Existing voucher loaded successfully.";
 
     } catch (error) {
-
         console.error(error);
-
-        message.textContent =
-            "Error loading voucher: " + error.message;
-
+        message.textContent = "Error loading voucher: " + error.message;
     }
-
 }
 
 
-// Check Login and Load Existing Voucher
+// Check Login
 onAuthStateChanged(auth, async (user) => {
-
     if (!user) {
         window.location.href = "login.html";
         return;
@@ -118,7 +102,6 @@ onAuthStateChanged(auth, async (user) => {
     if (editVoucherId) {
         await loadVoucherForEdit(editVoucherId);
     }
-
 });
 
 
@@ -171,7 +154,6 @@ paymentForm.addEventListener("submit", async function (event) {
 
         };
 
-
         let voucherNumber = "";
         let docRef;
 
@@ -179,19 +161,14 @@ paymentForm.addEventListener("submit", async function (event) {
         // EDIT EXISTING VOUCHER
         if (editVoucherId) {
 
-            docRef = doc(
-                db,
-                "payment_vouchers",
-                editVoucherId
-            );
+            docRef = doc(db, "payment_vouchers", editVoucherId);
 
             voucherNumber = existingVoucherNumber;
 
+            // Existing Approval Status remains unchanged
             await updateDoc(docRef, {
-
                 ...voucherData,
                 updatedAt: serverTimestamp()
-
             });
 
             message.textContent = "Voucher updated successfully!";
@@ -210,9 +187,7 @@ paymentForm.addEventListener("submit", async function (event) {
                 String(year)
             );
 
-            docRef = doc(
-                collection(db, "payment_vouchers")
-            );
+            docRef = doc(collection(db, "payment_vouchers"));
 
             await runTransaction(db, async (transaction) => {
 
@@ -234,9 +209,15 @@ paymentForm.addEventListener("submit", async function (event) {
                 transaction.set(docRef, {
 
                     ...voucherData,
+
                     voucherNumber: voucherNumber,
+
+                    // Approval Workflow
+                    status: "Pending",
+
                     userId: auth.currentUser.uid,
                     userEmail: auth.currentUser.email,
+
                     createdAt: serverTimestamp()
 
                 });
@@ -244,7 +225,7 @@ paymentForm.addEventListener("submit", async function (event) {
             });
 
             message.textContent =
-                "Voucher saved successfully! Document ID: " + docRef.id;
+                "Voucher saved successfully! Status: Pending";
 
         }
 
@@ -287,7 +268,6 @@ paymentForm.addEventListener("submit", async function (event) {
         }
 
         document.getElementById("voucherPreview").style.display = "block";
-
         paymentForm.style.display = "none";
 
         submitButton.disabled = false;

@@ -21,58 +21,52 @@
             <p class="subtitle">Welcome to Payment Voucher Management</p>
         </div>
 
-        <!-- <button type="button"
-                onclick="window.location.href='index.html'">
-            + Create Voucher
-        </button> -->
-
         <button type="button"
-               onclick="window.location.href='voucher.html'">
-               + Create Voucher
+            onclick="window.location.href='voucher.html'">
+            + Create Voucher
         </button>
     </header>
-    
 
-<!-- DATE FILTER SECTION -->
+    <!-- DATE FILTER SECTION -->
 
-<section class="form-section date-filter-section">
+    <section class="form-section date-filter-section">
 
-    <div class="dashboard-section-header">
-        <div>
-            <h2>Filter Dashboard by Date</h2>
-            <p>Select date range to view payment records</p>
-        </div>
-    </div>
-
-    <div class="date-filter-controls">
-
-        <div class="form-group">
-            <label for="fromDate">From Date</label>
-            <input type="date" id="fromDate">
+        <div class="dashboard-section-header">
+            <div>
+                <h2>Filter Dashboard by Date</h2>
+                <p>Select date range to view payment records</p>
+            </div>
         </div>
 
-        <div class="form-group">
-            <label for="toDate">To Date</label>
-            <input type="date" id="toDate">
+        <div class="date-filter-controls">
+
+            <div class="form-group">
+                <label for="fromDate">From Date</label>
+                <input type="date" id="fromDate">
+            </div>
+
+            <div class="form-group">
+                <label for="toDate">To Date</label>
+                <input type="date" id="toDate">
+            </div>
+
+            <button type="button" id="filterDateBtn">
+                Apply Filter
+            </button>
+
+            <button type="button" id="resetDateBtn">
+                Reset
+            </button>
+
         </div>
 
-        <button type="button" id="filterDateBtn">
-            Apply Filter
-        </button>
+        <p id="dateFilterMessage"></p>
 
-        <button type="button" id="resetDateBtn">
-            Reset
-        </button>
+    </section>
 
-    </div>
+    <!-- ALL FIVE DASHBOARD CARDS -->
 
-    <p id="dateFilterMessage"></p>
-
-</section>
-
-    <!-- SUMMARY CARDS -->
-
-    <section class="dashboard-cards">
+    <section class="dashboard-cards all-kpi-cards">
 
         <div class="dashboard-card">
             <p>Total Vouchers</p>
@@ -84,6 +78,27 @@
             <p>Total Payment Amount</p>
             <h2 id="totalAmount">Loading...</h2>
             <span>Total voucher value</span>
+        </div>
+
+        <div class="dashboard-card pending-card">
+            <div class="status-card-icon">⏳</div>
+            <p>Pending Vouchers</p>
+            <h2 id="pendingVouchers">Loading...</h2>
+            <span>Waiting for approval</span>
+        </div>
+
+        <div class="dashboard-card approved-card">
+            <div class="status-card-icon">✓</div>
+            <p>Approved Vouchers</p>
+            <h2 id="approvedVouchers">Loading...</h2>
+            <span>Successfully approved</span>
+        </div>
+
+        <div class="dashboard-card rejected-card">
+            <div class="status-card-icon">✕</div>
+            <p>Rejected Vouchers</p>
+            <h2 id="rejectedVouchers">Loading...</h2>
+            <span>Rejected payment requests</span>
         </div>
 
     </section>
@@ -106,6 +121,7 @@
         <p id="dashboardMessage">Loading vouchers...</p>
 
         <div class="table-wrapper">
+
             <table class="dashboard-table">
 
                 <thead>
@@ -119,10 +135,10 @@
                     </tr>
                 </thead>
 
-                <tbody id="recentVoucherBody">
-                </tbody>
+                <tbody id="recentVoucherBody"></tbody>
 
             </table>
+
         </div>
 
     </section>

@@ -185,7 +185,7 @@
 
         <p id="message"></p>
 
-        <div id="voucherPreview" class="voucher-preview">
+        <!-- <div id="voucherPreview" class="voucher-preview">
 
             <div class="preview-header">
                 <p class="eyebrow">PAYMENT MANAGEMENT SYSTEM</p>
@@ -287,7 +287,131 @@
                 <a href="view-vouchers.html" class="view-link">Back to Vouchers</a>
             </div>
 
+        </div> -->
+
+
+        <div id="voucherPreview" class="traditional-voucher" style="display:none;">
+
+            <div class="traditional-header">
+                <h1>PAYMENT REQUEST VOUCHER</h1>
+            </div>
+
+            <h2>Request By:</h2>
+
+            <div class="request-information">
+
+                <p><strong>Requestor Name:</strong>
+                    <span id="vRequestor"></span>
+                </p>
+
+                <p><strong>Company Name:</strong>
+                    <span id="vCompany"></span>
+                </p>
+
+                <p><strong>Date:</strong>
+                    <span id="vDate"></span>
+                </p>
+
+                <p><strong>Site Name:</strong>
+                    <span id="vSite"></span>
+                </p>
+
+                <p><strong>Paid To:</strong>
+                    <span id="vPaidTo"></span>
+                </p>
+
+                <p><strong>Purpose of Request:</strong>
+                    <span id="vPurpose"></span>
+                </p>
+
+            </div>
+
+            <div class="amount-section">
+                <strong>Amount (₹):</strong>
+                <span id="vAmount"></span>
+            </div>
+
+            <div class="payment-information">
+
+                <p><strong>Mode of Payment:</strong></p>
+                <p id="vMode"></p>
+
+                <p><strong>Bank Holder Name:</strong>
+                    <span id="vBankHolder"></span>
+                </p>
+
+                <p><strong>Account No.:</strong>
+                    <span id="vAccount"></span>
+                </p>
+
+                <p><strong>IFSC Code:</strong>
+                    <span id="vIFSC"></span>
+                </p>
+
+                <p><strong>Branch Name:</strong>
+                    <span id="vBranch"></span>
+                </p>
+
+            </div>
+
+            <div class="approval-information">
+
+                <div class="approval-block">
+                    <h3>Checked By</h3>
+
+                    <p><strong>Name:</strong>
+                        <span id="vCheckedBy"></span>
+                    </p>
+
+                    <p><strong>Date:</strong>
+                        <span id="vCheckedDate"></span>
+                    </p>
+
+                    <p><strong>Signature:</strong></p>
+                    <div class="signature-line"></div>
+                </div>
+
+                <div class="approval-block">
+                    <h3>Approved By</h3>
+
+                    <p><strong>Name:</strong>
+                        <span id="vApprovedBy"></span>
+                    </p>
+
+                    <p><strong>Date:</strong>
+                        <span id="vApprovedDate"></span>
+                    </p>
+
+                    <p><strong>Signature:</strong></p>
+                    <div class="signature-line"></div>
+                </div>
+
+            </div>
+
+            <p class="voucher-note">
+                (If the previous week's expenses are not submitted,
+                the next week's expenses will not be paid.)
+            </p>
+
+            <p class="voucher-number">
+                Voucher No:
+                <span id="vVoucherNumber"></span>
+            </p>
+
+            <div class="preview-actions screen-only">
+
+                <button type="button" onclick="window.print()">
+                    Print Voucher
+                </button>
+
+                <a href="view-vouchers.html" class="view-link">
+                    Back to Vouchers
+                </a>
+
+            </div>
+
         </div>
+
 
     </div>
 
