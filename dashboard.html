@@ -71,6 +71,84 @@
 
         </section>
 
+
+        <!-- EMPLOYEE / COMPANY / SITE SEARCH SECTION -->
+
+        <section class="form-section">
+
+            <div class="dashboard-section-header">
+                <div>
+                    <h2>Voucher Search & Summary</h2>
+                    <p>Search payment vouchers by Employee, Company or Site</p>
+                </div>
+            </div>
+
+            <div class="date-filter-controls">
+
+                <div class="form-group">
+                    <label for="searchEmployee">Employee Name</label>
+                    <input type="text" id="searchEmployee" placeholder="Enter employee name">
+                </div>
+
+                <div class="form-group">
+                    <label for="searchCompany">Company Name</label>
+                    <input type="text" id="searchCompany" placeholder="Enter company name">
+                </div>
+
+                <div class="form-group">
+                    <label for="searchSite">Site Name</label>
+                    <input type="text" id="searchSite" placeholder="Enter site name">
+                </div>
+
+                <button type="button" id="searchVoucherBtn">
+                    Search
+                </button>
+
+                <button type="button" id="resetVoucherSearchBtn">
+                    Reset
+                </button>
+
+            </div>
+
+            <p id="voucherSearchMessage"></p>
+
+            <div class="dashboard-cards">
+
+                <div class="dashboard-card">
+                    <p>Matching Vouchers</p>
+                    <h2 id="searchTotalVouchers">0</h2>
+                </div>
+
+                <div class="dashboard-card amount-card">
+                    <p>Search Total Amount</p>
+                    <h2 id="searchTotalAmount">₹ 0</h2>
+                </div>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Company</th>
+                            <th>Site</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="voucherSearchResultsBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
         <!-- ALL FIVE DASHBOARD CARDS -->
 
         <section class="dashboard-cards all-kpi-cards">

@@ -47,6 +47,35 @@ const dateFilterMessage =
     document.getElementById("dateFilterMessage");
 
 
+// VOUCHER SEARCH ELEMENTS
+
+const searchEmployee =
+    document.getElementById("searchEmployee");
+
+const searchCompany =
+    document.getElementById("searchCompany");
+
+const searchSite =
+    document.getElementById("searchSite");
+
+const searchVoucherBtn =
+    document.getElementById("searchVoucherBtn");
+
+const resetVoucherSearchBtn =
+    document.getElementById("resetVoucherSearchBtn");
+
+const voucherSearchMessage =
+    document.getElementById("voucherSearchMessage");
+
+const searchTotalVouchers =
+    document.getElementById("searchTotalVouchers");
+
+const searchTotalAmount =
+    document.getElementById("searchTotalAmount");
+
+const voucherSearchResultsBody =
+    document.getElementById("voucherSearchResultsBody");
+
 // CHART VARIABLES
 
 let statusChart = null;
@@ -379,6 +408,125 @@ function displayDashboard(vouchers) {
 
 }
 
+// EMPLOYEE / COMPANY / SITE SEARCH
+
+function searchVouchers() {
+
+    const employee = searchEmployee.value.trim().toLowerCase();
+    const company = searchCompany.value.trim().toLowerCase();
+    const site = searchSite.value.trim().toLowerCase();
+
+    voucherSearchResultsBody.innerHTML = "";
+
+    voucherSearchMessage.textContent = "";
+
+    if (!employee && !company && !site) {
+
+        voucherSearchMessage.textContent =
+            "Please enter Employee, Company or Site name.";
+
+        searchTotalVouchers.textContent = "0";
+        searchTotalAmount.textContent = formatAmount(0);
+
+        return;
+    }
+
+    // MATCH ONLY THE SELECTED DATABASE FIELDS
+
+    const filteredVouchers = allVouchers.filter((item) => {
+
+        const voucher = item.data;
+
+        const employeeMatch = !employee ||
+            (voucher.requestor || "").toLowerCase().includes(employee);
+
+        const companyMatch = !company ||
+            (voucher.company || "").toLowerCase().includes(company);
+
+        const siteMatch = !site ||
+            (voucher.site || "").toLowerCase().includes(site);
+
+        return employeeMatch && companyMatch && siteMatch;
+
+    });
+
+    // CALCULATE TOTAL AMOUNT
+
+    let total = 0;
+
+    filteredVouchers.forEach((item) => {
+
+        total += Number(item.data.amount) || 0;
+
+    });
+
+    searchTotalVouchers.textContent = filteredVouchers.length;
+
+    searchTotalAmount.textContent = formatAmount(total);
+
+    // DISPLAY MATCHING RECORDS
+
+    if (filteredVouchers.length === 0) {
+
+        voucherSearchMessage.textContent =
+            "No matching vouchers found.";
+
+        return;
+    }
+
+    filteredVouchers.forEach((item) => {
+
+        const voucher = item.data;
+
+        const row = document.createElement("tr");
+
+        const values = [
+            voucher.requestor || "",
+            voucher.company || "",
+            voucher.site || "",
+            voucher.date || "",
+            formatAmount(Number(voucher.amount) || 0),
+            voucher.status || "Pending"
+        ];
+
+        values.forEach((value) => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+
+        });
+
+        voucherSearchResultsBody.appendChild(row);
+
+    });
+
+    voucherSearchMessage.textContent =
+        "Found " + filteredVouchers.length + " matching voucher(s).";
+
+}
+
+
+// RESET VOUCHER SEARCH
+
+function resetVoucherSearch() {
+
+    searchEmployee.value = "";
+    searchCompany.value = "";
+    searchSite.value = "";
+
+    voucherSearchResultsBody.innerHTML = "";
+
+    searchTotalVouchers.textContent = "0";
+    searchTotalAmount.textContent = formatAmount(0);
+
+    voucherSearchMessage.textContent =
+        "Search has been reset.";
+
+}
+
 
 // APPLY DATE FILTER
 
@@ -604,6 +752,11 @@ filterDateBtn.addEventListener("click", applyDateFilter);
 
 resetDateBtn.addEventListener("click", resetDateFilter);
 
+// VOUCHER SEARCH BUTTON EVENTS
+
+searchVoucherBtn.addEventListener("click", searchVouchers);
+
+resetVoucherSearchBtn.addEventListener("click", resetVoucherSearch);
 
 // LOGOUT
 
