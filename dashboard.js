@@ -17,7 +17,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
 
+// ======================================
 // HTML ELEMENTS
+// ======================================
 
 const totalVouchers = document.getElementById("totalVouchers");
 const totalAmount = document.getElementById("totalAmount");
@@ -26,43 +28,34 @@ const pendingVouchers = document.getElementById("pendingVouchers");
 const approvedVouchers = document.getElementById("approvedVouchers");
 const rejectedVouchers = document.getElementById("rejectedVouchers");
 
-const recentVoucherBody =
-    document.getElementById("recentVoucherBody");
-
-const dashboardMessage =
-    document.getElementById("dashboardMessage");
+const recentVoucherBody = document.getElementById("recentVoucherBody");
+const dashboardMessage = document.getElementById("dashboardMessage");
 
 const logoutBtn = document.getElementById("logoutBtn");
 
 const fromDate = document.getElementById("fromDate");
 const toDate = document.getElementById("toDate");
 
-const filterDateBtn =
-    document.getElementById("filterDateBtn");
+const filterDateBtn = document.getElementById("filterDateBtn");
+const resetDateBtn = document.getElementById("resetDateBtn");
 
-const resetDateBtn =
-    document.getElementById("resetDateBtn");
-
-const dateFilterMessage =
-    document.getElementById("dateFilterMessage");
+const dateFilterMessage = document.getElementById("dateFilterMessage");
 
 
+// ======================================
 // VOUCHER SEARCH ELEMENTS
+// ======================================
 
-const searchEmployee =
-    document.getElementById("searchEmployee");
+const searchEmployee = document.getElementById("searchEmployee");
+const searchPaidTo = document.getElementById("searchPaidTo");
+const searchCompany = document.getElementById("searchCompany");
+const searchSite = document.getElementById("searchSite");
 
-const searchCompany =
-    document.getElementById("searchCompany");
+const searchVoucherBtn = document.getElementById("searchVoucherBtn");
+const resetVoucherSearchBtn = document.getElementById("resetVoucherSearchBtn");
 
-const searchSite =
-    document.getElementById("searchSite");
-
-const searchVoucherBtn =
-    document.getElementById("searchVoucherBtn");
-
-const resetVoucherSearchBtn =
-    document.getElementById("resetVoucherSearchBtn");
+const viewFilteredRecordsBtn =
+    document.getElementById("viewFilteredRecordsBtn");
 
 const voucherSearchMessage =
     document.getElementById("voucherSearchMessage");
@@ -76,28 +69,35 @@ const searchTotalAmount =
 const voucherSearchResultsBody =
     document.getElementById("voucherSearchResultsBody");
 
-// CHART VARIABLES
+
+// ======================================
+// GLOBAL VARIABLES
+// ======================================
+
+let allVouchers = [];
+
+let filteredSearchVouchers = [];
 
 let statusChart = null;
 let monthlyPaymentChart = null;
 
-let allVouchers = [];
 
-
+// ======================================
 // FORMAT AMOUNT
+// ======================================
 
 function formatAmount(amount) {
 
-    return "₹ " + amount.toLocaleString("en-IN");
+    return "₹ " + Number(amount || 0).toLocaleString("en-IN");
 
 }
 
 
+// ======================================
 // CREATE / UPDATE CHARTS
+// ======================================
 
 function updateCharts(vouchers) {
-
-    // APPROVAL STATUS COUNTS
 
     let pending = 0;
     let approved = 0;
@@ -116,8 +116,7 @@ function updateCharts(vouchers) {
 
     // PIE CHART
 
-    const statusCanvas =
-        document.getElementById("statusChart");
+    const statusCanvas = document.getElementById("statusChart");
 
     if (statusCanvas && typeof Chart !== "undefined") {
 
@@ -131,19 +130,11 @@ function updateCharts(vouchers) {
 
             data: {
 
-                labels: [
-                    "Pending",
-                    "Approved",
-                    "Rejected"
-                ],
+                labels: ["Pending", "Approved", "Rejected"],
 
                 datasets: [{
 
-                    data: [
-                        pending,
-                        approved,
-                        rejected
-                    ],
+                    data: [pending, approved, rejected],
 
                     backgroundColor: [
                         "#f59e0b",
@@ -170,14 +161,18 @@ function updateCharts(vouchers) {
                     },
 
                     tooltip: {
+
                         callbacks: {
+
                             label: function (context) {
 
                                 return context.label + ": " +
                                     context.raw + " vouchers";
 
                             }
+
                         }
+
                     }
 
                 }
@@ -320,7 +315,9 @@ function updateCharts(vouchers) {
 }
 
 
+// ======================================
 // DISPLAY DASHBOARD DATA
+// ======================================
 
 function displayDashboard(vouchers) {
 
@@ -329,7 +326,9 @@ function displayDashboard(vouchers) {
     let amount = 0;
 
     vouchers.forEach((item) => {
+
         amount += Number(item.data.amount) || 0;
+
     });
 
     totalAmount.textContent = formatAmount(amount);
@@ -383,6 +382,7 @@ function displayDashboard(vouchers) {
     recentVouchers.forEach((item) => {
 
         const voucher = item.data;
+
         const row = document.createElement("tr");
 
         const values = [
@@ -397,7 +397,9 @@ function displayDashboard(vouchers) {
         values.forEach((value) => {
 
             const cell = document.createElement("td");
+
             cell.textContent = value ?? "";
+
             row.appendChild(cell);
 
         });
@@ -408,11 +410,15 @@ function displayDashboard(vouchers) {
 
 }
 
-// EMPLOYEE / COMPANY / SITE SEARCH
+
+// ======================================
+// EMPLOYEE / PAID TO / COMPANY / SITE SEARCH
+// ======================================
 
 function searchVouchers() {
 
     const employee = searchEmployee.value.trim().toLowerCase();
+    const paidTo = searchPaidTo.value.trim().toLowerCase();
     const company = searchCompany.value.trim().toLowerCase();
     const site = searchSite.value.trim().toLowerCase();
 
@@ -420,18 +426,22 @@ function searchVouchers() {
 
     voucherSearchMessage.textContent = "";
 
-    if (!employee && !company && !site) {
+    filteredSearchVouchers = [];
+
+    if (!employee && !paidTo && !company && !site) {
 
         voucherSearchMessage.textContent =
-            "Please enter Employee, Company or Site name.";
+            "Please enter at least one search filter.";
 
         searchTotalVouchers.textContent = "0";
         searchTotalAmount.textContent = formatAmount(0);
 
         return;
+
     }
 
-    // MATCH ONLY THE SELECTED DATABASE FIELDS
+
+    // MATCH ONLY THE RESPECTIVE FIELDS
 
     const filteredVouchers = allVouchers.filter((item) => {
 
@@ -440,15 +450,27 @@ function searchVouchers() {
         const employeeMatch = !employee ||
             (voucher.requestor || "").toLowerCase().includes(employee);
 
+        const paidToMatch = !paidTo ||
+            (voucher.paidTo || "").toLowerCase().includes(paidTo);
+
         const companyMatch = !company ||
             (voucher.company || "").toLowerCase().includes(company);
 
         const siteMatch = !site ||
             (voucher.site || "").toLowerCase().includes(site);
 
-        return employeeMatch && companyMatch && siteMatch;
+        return employeeMatch &&
+            paidToMatch &&
+            companyMatch &&
+            siteMatch;
 
     });
+
+
+    // STORE FILTERED RECORDS
+
+    filteredSearchVouchers = filteredVouchers;
+
 
     // CALCULATE TOTAL AMOUNT
 
@@ -464,7 +486,6 @@ function searchVouchers() {
 
     searchTotalAmount.textContent = formatAmount(total);
 
-    // DISPLAY MATCHING RECORDS
 
     if (filteredVouchers.length === 0) {
 
@@ -472,21 +493,59 @@ function searchVouchers() {
             "No matching vouchers found.";
 
         return;
+
     }
 
-    filteredVouchers.forEach((item) => {
+    voucherSearchMessage.textContent =
+        "Found " + filteredVouchers.length +
+        " matching voucher(s). Click View Filtered Records to see details.";
+
+}
+
+
+// ======================================
+// SHOW FILTERED RECORDS
+// ======================================
+
+function showFilteredRecords() {
+
+    voucherSearchResultsBody.innerHTML = "";
+
+    if (filteredSearchVouchers.length === 0) {
+
+        voucherSearchMessage.textContent =
+            "Please search vouchers first.";
+
+        return;
+
+    }
+
+
+    filteredSearchVouchers.forEach((item) => {
 
         const voucher = item.data;
 
         const row = document.createElement("tr");
 
         const values = [
+
+            voucher.voucherNumber || voucher.voucherNo || item.id,
             voucher.requestor || "",
             voucher.company || "",
-            voucher.site || "",
             voucher.date || "",
+            voucher.site || "",
+            voucher.paidTo || "",
+            voucher.purpose || "",
             formatAmount(Number(voucher.amount) || 0),
+            voucher.paymentMode || "",
+            voucher.bankHolder || "",
+            voucher.accountNo || "",
+            voucher.ifsc || "",
+            voucher.branch || "",
+            voucher.checkedBy || "",
+            voucher.checkedDate || "",
             voucher.status || "Pending"
+
         ];
 
         values.forEach((value) => {
@@ -503,23 +562,31 @@ function searchVouchers() {
 
     });
 
+
     voucherSearchMessage.textContent =
-        "Found " + filteredVouchers.length + " matching voucher(s).";
+        "Showing " + filteredSearchVouchers.length +
+        " filtered voucher records.";
 
 }
 
 
+// ======================================
 // RESET VOUCHER SEARCH
+// ======================================
 
 function resetVoucherSearch() {
 
     searchEmployee.value = "";
+    searchPaidTo.value = "";
     searchCompany.value = "";
     searchSite.value = "";
+
+    filteredSearchVouchers = [];
 
     voucherSearchResultsBody.innerHTML = "";
 
     searchTotalVouchers.textContent = "0";
+
     searchTotalAmount.textContent = formatAmount(0);
 
     voucherSearchMessage.textContent =
@@ -528,7 +595,9 @@ function resetVoucherSearch() {
 }
 
 
+// ======================================
 // APPLY DATE FILTER
+// ======================================
 
 function applyDateFilter() {
 
@@ -560,7 +629,9 @@ function applyDateFilter() {
         const voucherDate = item.data.date;
 
         if (!voucherDate) return false;
+
         if (startDate && voucherDate < startDate) return false;
+
         if (endDate && voucherDate > endDate) return false;
 
         return true;
@@ -576,7 +647,9 @@ function applyDateFilter() {
 }
 
 
+// ======================================
 // RESET DATE FILTER
+// ======================================
 
 function resetDateFilter() {
 
@@ -591,66 +664,18 @@ function resetDateFilter() {
 }
 
 
+// ======================================
 // AUTHENTICATION AND FIREBASE DATA
-
-// onAuthStateChanged(auth, async (user) => {
-
-//     if (!user) {
-
-//         window.location.replace("login.html");
-//         return;
-
-//     }
-
-//     try {
-
-//         // CHECK USER ROLE
-
-//         const roleRef = doc(db, "user_roles", user.uid);
-//         const roleSnap = await getDoc(roleRef);
-
-//         const isAdmin =
-//             roleSnap.exists() &&
-//             roleSnap.data().role === "admin";
-
-
-//         // LOAD VOUCHERS
-
-//         let voucherQuery;
-
-//         if (isAdmin) {
-
-//             voucherQuery = query(
-//                 collection(db, "payment_vouchers"),
-//                 orderBy("createdAt", "desc")
-//             );
-
-//         } else {
-
-//             voucherQuery = query(
-//                 collection(db, "payment_vouchers"),
-//                 where("userId", "==", user.uid)
-//             );
-
-//         }
-
-//         const snapshot = await getDocs(voucherQuery);
-
-//         allVouchers = snapshot.docs.map((documentSnapshot) => ({
-
-//             id: documentSnapshot.id,
-//             data: documentSnapshot.data()
-
-//         }));
-
-
-// AUTHENTICATION AND FIREBASE DATA
+// ======================================
 
 onAuthStateChanged(auth, async (user) => {
 
     if (!user) {
+
         window.location.replace("login.html");
+
         return;
+
     }
 
     try {
@@ -658,26 +683,33 @@ onAuthStateChanged(auth, async (user) => {
         // CHECK ADMIN ROLE
 
         const roleRef = doc(db, "user_roles", user.uid);
+
         const roleSnap = await getDoc(roleRef);
 
         const isAdmin =
             roleSnap.exists() &&
             roleSnap.data().role === "admin";
 
+
         // BLOCK NORMAL USERS
 
         if (!isAdmin) {
 
             window.location.replace("voucher.html");
+
             return;
 
         }
 
+
         // LOAD ALL VOUCHERS - ADMIN ONLY
 
         const voucherQuery = query(
+
             collection(db, "payment_vouchers"),
+
             orderBy("createdAt", "desc")
+
         );
 
         const snapshot = await getDocs(voucherQuery);
@@ -685,20 +717,24 @@ onAuthStateChanged(auth, async (user) => {
         allVouchers = snapshot.docs.map((documentSnapshot) => ({
 
             id: documentSnapshot.id,
+
             data: documentSnapshot.data()
 
         }));
+
 
         // SORT VOUCHERS
 
         allVouchers.sort((a, b) => {
 
             const dateA = a.data.createdAt?.toMillis?.() || 0;
+
             const dateB = b.data.createdAt?.toMillis?.() || 0;
 
             return dateB - dateA;
 
         });
+
 
         displayDashboard(allVouchers);
 
@@ -710,6 +746,7 @@ onAuthStateChanged(auth, async (user) => {
             "Error loading dashboard: " + error.message;
 
         totalVouchers.textContent = "Error";
+
         totalAmount.textContent = "Error";
 
     }
@@ -717,48 +754,24 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 
-
-// // SORT VOUCHERS
-
-// allVouchers.sort((a, b) => {
-
-//     const dateA = a.data.createdAt?.toMillis?.() || 0;
-//     const dateB = b.data.createdAt?.toMillis?.() || 0;
-
-//     return dateB - dateA;
-
-// });
-
-// displayDashboard(allVouchers);
-
-//     } catch (error) {
-
-//     console.error("Dashboard Error:", error);
-
-//     dashboardMessage.textContent =
-//         "Error loading dashboard: " + error.message;
-
-//     totalVouchers.textContent = "Error";
-//     totalAmount.textContent = "Error";
-
-// }
-
-// });
-
-
+// ======================================
 // BUTTON EVENTS
+// ======================================
 
 filterDateBtn.addEventListener("click", applyDateFilter);
 
 resetDateBtn.addEventListener("click", resetDateFilter);
 
-// VOUCHER SEARCH BUTTON EVENTS
-
 searchVoucherBtn.addEventListener("click", searchVouchers);
 
 resetVoucherSearchBtn.addEventListener("click", resetVoucherSearch);
 
+viewFilteredRecordsBtn.addEventListener("click", showFilteredRecords);
+
+
+// ======================================
 // LOGOUT
+// ======================================
 
 logoutBtn.addEventListener("click", async () => {
 
@@ -776,7 +789,10 @@ logoutBtn.addEventListener("click", async () => {
 
 });
 
+
+// ======================================
 // PDF REPORT DOWNLOAD FUNCTION
+// ======================================
 
 window.downloadVoucherPDF = function (status) {
 
@@ -784,27 +800,33 @@ window.downloadVoucherPDF = function (status) {
 
     const pdf = new jsPDF();
 
-    // Filter vouchers by status
-
     let filteredVouchers = allVouchers;
 
     if (status !== "All") {
+
         filteredVouchers = allVouchers.filter(
             item => (item.data.status || "Pending") === status
         );
+
     }
 
     if (filteredVouchers.length === 0) {
+
         alert("No vouchers found for " + status);
+
         return;
+
     }
 
-    // PDF Heading
+
+    // PDF HEADING
 
     pdf.setFontSize(18);
+
     pdf.text("PAYMENT VOUCHER REPORT", 14, 20);
 
     pdf.setFontSize(11);
+
     pdf.text("Status: " + status, 14, 30);
 
     pdf.text(
@@ -813,13 +835,15 @@ window.downloadVoucherPDF = function (status) {
         38
     );
 
-    // Table
+
+    // PDF TABLE
 
     pdf.autoTable({
 
         startY: 45,
 
         head: [[
+
             "Voucher No",
             "Date",
             "Requestor",
@@ -827,16 +851,16 @@ window.downloadVoucherPDF = function (status) {
             "Paid To",
             "Amount",
             "Status"
+
         ]],
 
         body: filteredVouchers.map(item => [
 
-            item.data.voucherNo || item.id,
+            item.data.voucherNumber || item.data.voucherNo || item.id,
             item.data.date || "-",
             item.data.requestor || "-",
             item.data.company || "-",
             item.data.paidTo || "-",
-            // item.data.amount || 0,
             "Rs. " + Number(item.data.amount || 0).toLocaleString("en-IN"),
             item.data.status || "Pending"
 
@@ -854,7 +878,8 @@ window.downloadVoucherPDF = function (status) {
 
     });
 
-    // Download PDF
+
+    // DOWNLOAD PDF
 
     pdf.save("Voucher_Report_" + status + ".pdf");
 
