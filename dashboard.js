@@ -46,7 +46,249 @@ const resetDateBtn =
 const dateFilterMessage =
     document.getElementById("dateFilterMessage");
 
+
+// CHART VARIABLES
+
+let statusChart = null;
+let monthlyPaymentChart = null;
+
 let allVouchers = [];
+
+
+// FORMAT AMOUNT
+
+function formatAmount(amount) {
+
+    return "₹ " + amount.toLocaleString("en-IN");
+
+}
+
+
+// CREATE / UPDATE CHARTS
+
+function updateCharts(vouchers) {
+
+    // APPROVAL STATUS COUNTS
+
+    let pending = 0;
+    let approved = 0;
+    let rejected = 0;
+
+    vouchers.forEach((item) => {
+
+        const status = item.data.status || "Pending";
+
+        if (status === "Pending") pending++;
+        else if (status === "Approved") approved++;
+        else if (status === "Rejected") rejected++;
+
+    });
+
+
+    // PIE CHART
+
+    const statusCanvas =
+        document.getElementById("statusChart");
+
+    if (statusCanvas && typeof Chart !== "undefined") {
+
+        if (statusChart) {
+            statusChart.destroy();
+        }
+
+        statusChart = new Chart(statusCanvas, {
+
+            type: "pie",
+
+            data: {
+
+                labels: [
+                    "Pending",
+                    "Approved",
+                    "Rejected"
+                ],
+
+                datasets: [{
+
+                    data: [
+                        pending,
+                        approved,
+                        rejected
+                    ],
+
+                    backgroundColor: [
+                        "#f59e0b",
+                        "#16a34a",
+                        "#dc2626"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+
+                                return context.label + ": " +
+                                    context.raw + " vouchers";
+
+                            }
+                        }
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // MONTHLY PAYMENT DATA
+
+    const monthlyTotals = {};
+
+    vouchers.forEach((item) => {
+
+        const voucher = item.data;
+
+        if (!voucher.date) return;
+
+        const dateParts = voucher.date.split("-");
+
+        if (dateParts.length !== 3) return;
+
+        const year = dateParts[0];
+        const month = dateParts[1];
+
+        const monthKey = year + "-" + month;
+
+        const amount = Number(voucher.amount) || 0;
+
+        monthlyTotals[monthKey] =
+            (monthlyTotals[monthKey] || 0) + amount;
+
+    });
+
+
+    // SORT MONTHS
+
+    const sortedMonths = Object.keys(monthlyTotals).sort();
+
+    const monthLabels = sortedMonths.map((monthKey) => {
+
+        const [year, month] = monthKey.split("-");
+
+        const date = new Date(
+            Number(year),
+            Number(month) - 1,
+            1
+        );
+
+        return date.toLocaleString("en-IN", {
+            month: "short",
+            year: "numeric"
+        });
+
+    });
+
+    const monthlyAmounts = sortedMonths.map(
+        (monthKey) => monthlyTotals[monthKey]
+    );
+
+
+    // BAR CHART
+
+    const monthlyCanvas =
+        document.getElementById("monthlyPaymentChart");
+
+    if (monthlyCanvas && typeof Chart !== "undefined") {
+
+        if (monthlyPaymentChart) {
+            monthlyPaymentChart.destroy();
+        }
+
+        monthlyPaymentChart = new Chart(monthlyCanvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: monthLabels,
+
+                datasets: [{
+
+                    label: "Monthly Payment Amount",
+
+                    data: monthlyAmounts,
+
+                    backgroundColor: "#2563eb",
+
+                    borderRadius: 6,
+
+                    maxBarThickness: 55
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            callback: function (value) {
+
+                                return "₹ " +
+                                    Number(value).toLocaleString("en-IN");
+
+                            }
+
+                        }
+
+                    }
+
+                },
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+}
 
 
 // DISPLAY DASHBOARD DATA
@@ -61,8 +303,7 @@ function displayDashboard(vouchers) {
         amount += Number(item.data.amount) || 0;
     });
 
-    totalAmount.textContent =
-        "₹ " + amount.toLocaleString("en-IN");
+    totalAmount.textContent = formatAmount(amount);
 
 
     // APPROVAL SUMMARY
@@ -86,6 +327,11 @@ function displayDashboard(vouchers) {
     if (rejectedVouchers) rejectedVouchers.textContent = rejected;
 
 
+    // UPDATE CHARTS
+
+    updateCharts(vouchers);
+
+
     // RECENT 5 VOUCHERS
 
     recentVoucherBody.innerHTML = "";
@@ -98,6 +344,7 @@ function displayDashboard(vouchers) {
             "No vouchers found for selected date.";
 
         return;
+
     }
 
     dashboardMessage.textContent =
@@ -114,8 +361,7 @@ function displayDashboard(vouchers) {
             voucher.company,
             voucher.date,
             voucher.paidTo,
-            "₹ " + (Number(voucher.amount) || 0)
-                .toLocaleString("en-IN"),
+            formatAmount(Number(voucher.amount) || 0),
             voucher.paymentMode
         ];
 
@@ -149,6 +395,7 @@ function applyDateFilter() {
             "Please select at least one date.";
 
         return;
+
     }
 
     if (startDate && endDate && startDate > endDate) {
@@ -157,6 +404,7 @@ function applyDateFilter() {
             "From Date cannot be greater than To Date.";
 
         return;
+
     }
 
     const filteredVouchers = allVouchers.filter((item) => {
@@ -197,6 +445,59 @@ function resetDateFilter() {
 
 // AUTHENTICATION AND FIREBASE DATA
 
+// onAuthStateChanged(auth, async (user) => {
+
+//     if (!user) {
+
+//         window.location.replace("login.html");
+//         return;
+
+//     }
+
+//     try {
+
+//         // CHECK USER ROLE
+
+//         const roleRef = doc(db, "user_roles", user.uid);
+//         const roleSnap = await getDoc(roleRef);
+
+//         const isAdmin =
+//             roleSnap.exists() &&
+//             roleSnap.data().role === "admin";
+
+
+//         // LOAD VOUCHERS
+
+//         let voucherQuery;
+
+//         if (isAdmin) {
+
+//             voucherQuery = query(
+//                 collection(db, "payment_vouchers"),
+//                 orderBy("createdAt", "desc")
+//             );
+
+//         } else {
+
+//             voucherQuery = query(
+//                 collection(db, "payment_vouchers"),
+//                 where("userId", "==", user.uid)
+//             );
+
+//         }
+
+//         const snapshot = await getDocs(voucherQuery);
+
+//         allVouchers = snapshot.docs.map((documentSnapshot) => ({
+
+//             id: documentSnapshot.id,
+//             data: documentSnapshot.data()
+
+//         }));
+
+
+// AUTHENTICATION AND FIREBASE DATA
+
 onAuthStateChanged(auth, async (user) => {
 
     if (!user) {
@@ -206,7 +507,7 @@ onAuthStateChanged(auth, async (user) => {
 
     try {
 
-        // CHECK USER ROLE
+        // CHECK ADMIN ROLE
 
         const roleRef = doc(db, "user_roles", user.uid);
         const roleSnap = await getDoc(roleRef);
@@ -215,35 +516,32 @@ onAuthStateChanged(auth, async (user) => {
             roleSnap.exists() &&
             roleSnap.data().role === "admin";
 
+        // BLOCK NORMAL USERS
 
-        // LOAD VOUCHERS
+        if (!isAdmin) {
 
-        let voucherQuery;
-
-        if (isAdmin) {
-
-            voucherQuery = query(
-                collection(db, "payment_vouchers"),
-                orderBy("createdAt", "desc")
-            );
-
-        } else {
-
-            voucherQuery = query(
-                collection(db, "payment_vouchers"),
-                where("userId", "==", user.uid)
-            );
+            window.location.replace("voucher.html");
+            return;
 
         }
+
+        // LOAD ALL VOUCHERS - ADMIN ONLY
+
+        const voucherQuery = query(
+            collection(db, "payment_vouchers"),
+            orderBy("createdAt", "desc")
+        );
 
         const snapshot = await getDocs(voucherQuery);
 
         allVouchers = snapshot.docs.map((documentSnapshot) => ({
+
             id: documentSnapshot.id,
             data: documentSnapshot.data()
+
         }));
 
-        // Sort normal user's vouchers by creation date
+        // SORT VOUCHERS
 
         allVouchers.sort((a, b) => {
 
@@ -271,6 +569,35 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 
+
+// // SORT VOUCHERS
+
+// allVouchers.sort((a, b) => {
+
+//     const dateA = a.data.createdAt?.toMillis?.() || 0;
+//     const dateB = b.data.createdAt?.toMillis?.() || 0;
+
+//     return dateB - dateA;
+
+// });
+
+// displayDashboard(allVouchers);
+
+//     } catch (error) {
+
+//     console.error("Dashboard Error:", error);
+
+//     dashboardMessage.textContent =
+//         "Error loading dashboard: " + error.message;
+
+//     totalVouchers.textContent = "Error";
+//     totalAmount.textContent = "Error";
+
+// }
+
+// });
+
+
 // BUTTON EVENTS
 
 filterDateBtn.addEventListener("click", applyDateFilter);
@@ -285,6 +612,7 @@ logoutBtn.addEventListener("click", async () => {
     try {
 
         await signOut(auth);
+
         window.location.href = "login.html";
 
     } catch (error) {
@@ -294,3 +622,87 @@ logoutBtn.addEventListener("click", async () => {
     }
 
 });
+
+// PDF REPORT DOWNLOAD FUNCTION
+
+window.downloadVoucherPDF = function (status) {
+
+    const { jsPDF } = window.jspdf;
+
+    const pdf = new jsPDF();
+
+    // Filter vouchers by status
+
+    let filteredVouchers = allVouchers;
+
+    if (status !== "All") {
+        filteredVouchers = allVouchers.filter(
+            item => (item.data.status || "Pending") === status
+        );
+    }
+
+    if (filteredVouchers.length === 0) {
+        alert("No vouchers found for " + status);
+        return;
+    }
+
+    // PDF Heading
+
+    pdf.setFontSize(18);
+    pdf.text("PAYMENT VOUCHER REPORT", 14, 20);
+
+    pdf.setFontSize(11);
+    pdf.text("Status: " + status, 14, 30);
+
+    pdf.text(
+        "Total Vouchers: " + filteredVouchers.length,
+        14,
+        38
+    );
+
+    // Table
+
+    pdf.autoTable({
+
+        startY: 45,
+
+        head: [[
+            "Voucher No",
+            "Date",
+            "Requestor",
+            "Company",
+            "Paid To",
+            "Amount",
+            "Status"
+        ]],
+
+        body: filteredVouchers.map(item => [
+
+            item.data.voucherNo || item.id,
+            item.data.date || "-",
+            item.data.requestor || "-",
+            item.data.company || "-",
+            item.data.paidTo || "-",
+            // item.data.amount || 0,
+            "Rs. " + Number(item.data.amount || 0).toLocaleString("en-IN"),
+            item.data.status || "Pending"
+
+        ]),
+
+        theme: "grid",
+
+        styles: {
+            fontSize: 8
+        },
+
+        headStyles: {
+            fillColor: [38, 63, 112]
+        }
+
+    });
+
+    // Download PDF
+
+    pdf.save("Voucher_Report_" + status + ".pdf");
+
+};

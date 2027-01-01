@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,144 +12,242 @@
 
 <body>
 
-<div class="container dashboard-container">
+    <div class="container dashboard-container">
 
-    <header class="page-header">
-        <div>
-            <p class="eyebrow">PAYMENT MANAGEMENT SYSTEM</p>
-            <h1>Dashboard</h1>
-            <p class="subtitle">Welcome to Payment Voucher Management</p>
-        </div>
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">PAYMENT MANAGEMENT SYSTEM</p>
+                <h1>Dashboard</h1>
+                <p class="subtitle">Welcome to Payment Voucher Management</p>
+            </div>
 
-        <button type="button"
-            onclick="window.location.href='voucher.html'">
-            + Create Voucher
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+
+                <button type="button" onclick="window.location.href='voucher.html'">
+                    + Create Voucher
+                </button>
+
+                <button type="button" onclick="window.location.href='approval.html'">
+                    Voucher Approval
+                </button>
+
+            </div>
+        </header>
+
+        <!-- DATE FILTER SECTION -->
+
+        <section class="form-section date-filter-section">
+
+            <div class="dashboard-section-header">
+                <div>
+                    <h2>Filter Dashboard by Date</h2>
+                    <p>Select date range to view payment records</p>
+                </div>
+            </div>
+
+            <div class="date-filter-controls">
+
+                <div class="form-group">
+                    <label for="fromDate">From Date</label>
+                    <input type="date" id="fromDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="toDate">To Date</label>
+                    <input type="date" id="toDate">
+                </div>
+
+                <button type="button" id="filterDateBtn">
+                    Apply Filter
+                </button>
+
+                <button type="button" id="resetDateBtn">
+                    Reset
+                </button>
+
+            </div>
+
+            <p id="dateFilterMessage"></p>
+
+        </section>
+
+        <!-- ALL FIVE DASHBOARD CARDS -->
+
+        <section class="dashboard-cards all-kpi-cards">
+
+            <div class="dashboard-card" onclick="window.location.href='view-vouchers.html'" style="cursor:pointer;">
+                <p>Total Vouchers</p>
+                <h2 id="totalVouchers">Loading...</h2>
+                <span>All submitted vouchers</span>
+            </div>
+
+            <div class="dashboard-card amount-card">
+                <p>Total Payment Amount</p>
+                <h2 id="totalAmount">Loading...</h2>
+                <span>Total voucher value</span>
+            </div>
+
+            <!-- <div class="dashboard-card pending-card"> -->
+            <div class="dashboard-card pending-card" onclick="window.location.href='view-vouchers.html?status=Pending'"
+                style="cursor:pointer;">
+                <div class="status-card-icon">⏳</div>
+                <p>Pending Vouchers</p>
+                <h2 id="pendingVouchers">Loading...</h2>
+                <span>Waiting for approval</span>
+            </div>
+
+            <!-- <div class="dashboard-card approved-card"> -->
+            <div class="dashboard-card approved-card"
+                onclick="window.location.href='view-vouchers.html?status=Approved'" style="cursor:pointer;">
+                <div class="status-card-icon">✓</div>
+                <p>Approved Vouchers</p>
+                <h2 id="approvedVouchers">Loading...</h2>
+                <span>Successfully approved</span>
+            </div>
+
+            <!-- <div class="dashboard-card rejected-card"> -->
+            <div class="dashboard-card rejected-card"
+                onclick="window.location.href='view-vouchers.html?status=Rejected'" style="cursor:pointer;">
+                <div class="status-card-icon">✕</div>
+                <p>Rejected Vouchers</p>
+                <h2 id="rejectedVouchers">Loading...</h2>
+                <span>Rejected payment requests</span>
+            </div>
+
+        </section>
+
+
+        <!-- PDF REPORT SECTION -->
+
+        <section class="pdf-report-section">
+
+            <div class="dashboard-section-header">
+                <div>
+                    <h2>Download Voucher Reports</h2>
+                    <p>Download status-wise voucher reports in PDF format</p>
+                </div>
+            </div>
+
+            <div class="pdf-report-buttons">
+
+                <button onclick="downloadVoucherPDF('All')">
+                    Download All Vouchers
+                </button>
+
+                <button onclick="downloadVoucherPDF('Pending')">
+                    Download Pending
+                </button>
+
+                <button onclick="downloadVoucherPDF('Approved')">
+                    Download Approved
+                </button>
+
+                <button onclick="downloadVoucherPDF('Rejected')">
+                    Download Rejected
+                </button>
+
+            </div>
+
+        </section>
+        <!-- DASHBOARD ANALYTICS CHARTS -->
+
+        <section class="dashboard-charts-section">
+
+            <div class="dashboard-section-header">
+                <div>
+                    <h2>Payment Analytics</h2>
+                    <p>Voucher status and monthly payment overview</p>
+                </div>
+            </div>
+
+            <div class="dashboard-charts-grid">
+
+                <!-- VOUCHER STATUS PIE CHART -->
+
+                <div class="chart-card">
+
+                    <h3>Voucher Status Overview</h3>
+                    <p>Pending, Approved and Rejected vouchers</p>
+
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+
+                </div>
+
+                <!-- MONTHLY PAYMENT BAR CHART -->
+
+                <div class="chart-card">
+
+                    <h3>Monthly Payment Summary</h3>
+                    <p>Month-wise total payment amount</p>
+
+                    <div class="chart-container">
+                        <canvas id="monthlyPaymentChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RECENT VOUCHERS -->
+
+        <section class="form-section dashboard-table-section">
+
+            <div class="dashboard-section-header">
+                <div>
+                    <h2>Recent Vouchers</h2>
+                    <p>Latest payment voucher records</p>
+                </div>
+
+                <a href="view-vouchers.html" class="view-link">
+                    View All
+                </a>
+            </div>
+
+            <p id="dashboardMessage">Loading vouchers...</p>
+
+            <div class="table-wrapper">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Requestor</th>
+                            <th>Company</th>
+                            <th>Date</th>
+                            <th>Paid To</th>
+                            <th>Amount</th>
+                            <th>Payment Mode</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recentVoucherBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <button type="button" id="logoutBtn" class="reset-btn">
+            Logout
         </button>
-    </header>
 
-    <!-- DATE FILTER SECTION -->
+    </div>
 
-    <section class="form-section date-filter-section">
+    <!-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="dashboard.js"></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-        <div class="dashboard-section-header">
-            <div>
-                <h2>Filter Dashboard by Date</h2>
-                <p>Select date range to view payment records</p>
-            </div>
-        </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
-        <div class="date-filter-controls">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 
-            <div class="form-group">
-                <label for="fromDate">From Date</label>
-                <input type="date" id="fromDate">
-            </div>
-
-            <div class="form-group">
-                <label for="toDate">To Date</label>
-                <input type="date" id="toDate">
-            </div>
-
-            <button type="button" id="filterDateBtn">
-                Apply Filter
-            </button>
-
-            <button type="button" id="resetDateBtn">
-                Reset
-            </button>
-
-        </div>
-
-        <p id="dateFilterMessage"></p>
-
-    </section>
-
-    <!-- ALL FIVE DASHBOARD CARDS -->
-
-    <section class="dashboard-cards all-kpi-cards">
-
-        <div class="dashboard-card">
-            <p>Total Vouchers</p>
-            <h2 id="totalVouchers">Loading...</h2>
-            <span>All submitted vouchers</span>
-        </div>
-
-        <div class="dashboard-card amount-card">
-            <p>Total Payment Amount</p>
-            <h2 id="totalAmount">Loading...</h2>
-            <span>Total voucher value</span>
-        </div>
-
-        <div class="dashboard-card pending-card">
-            <div class="status-card-icon">⏳</div>
-            <p>Pending Vouchers</p>
-            <h2 id="pendingVouchers">Loading...</h2>
-            <span>Waiting for approval</span>
-        </div>
-
-        <div class="dashboard-card approved-card">
-            <div class="status-card-icon">✓</div>
-            <p>Approved Vouchers</p>
-            <h2 id="approvedVouchers">Loading...</h2>
-            <span>Successfully approved</span>
-        </div>
-
-        <div class="dashboard-card rejected-card">
-            <div class="status-card-icon">✕</div>
-            <p>Rejected Vouchers</p>
-            <h2 id="rejectedVouchers">Loading...</h2>
-            <span>Rejected payment requests</span>
-        </div>
-
-    </section>
-
-    <!-- RECENT VOUCHERS -->
-
-    <section class="form-section dashboard-table-section">
-
-        <div class="dashboard-section-header">
-            <div>
-                <h2>Recent Vouchers</h2>
-                <p>Latest payment voucher records</p>
-            </div>
-
-            <a href="view-vouchers.html" class="view-link">
-                View All
-            </a>
-        </div>
-
-        <p id="dashboardMessage">Loading vouchers...</p>
-
-        <div class="table-wrapper">
-
-            <table class="dashboard-table">
-
-                <thead>
-                    <tr>
-                        <th>Requestor</th>
-                        <th>Company</th>
-                        <th>Date</th>
-                        <th>Paid To</th>
-                        <th>Amount</th>
-                        <th>Payment Mode</th>
-                    </tr>
-                </thead>
-
-                <tbody id="recentVoucherBody"></tbody>
-
-            </table>
-
-        </div>
-
-    </section>
-
-    <button type="button" id="logoutBtn" class="reset-btn">
-        Logout
-    </button>
-
-</div>
-
-<script type="module" src="dashboard.js"></script>
+    <script type="module" src="dashboard.js"></script>
 
 </body>
+
 </html>

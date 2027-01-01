@@ -1,10 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>View All Vouchers</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -12,30 +15,29 @@
 
     <div class="container">
 
-        <h1>ALL PAYMENT VOUCHERS</h1>
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">PAYMENT MANAGEMENT SYSTEM</p>
+                <h1>ALL PAYMENT VOUCHERS</h1>
+                <p>View and manage all payment voucher records.</p>
+            </div>
 
-        <p id="voucherMessage">Loading vouchers...</p>
+            <a href="dashboard.html" class="btn">
+                Back to Dashboard
+            </a>
+        </header>
 
-        <table border="1" width="100%">
-            <thead>
-                <tr>
-                    <th>Voucher Number</th>
-                    <th>Requestor</th>
-                    <th>Company</th>
-                    <th>Date</th>
-                    <th>Paid To</th>
-                    <th>Amount</th>
-                    <th>Payment Mode</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-
+        <section class="form-section">
 
             <!-- SEARCH VOUCHERS -->
 
             <div class="search-section">
 
-                <input type="text" id="searchInput" placeholder="Search by Requestor, Company, Paid To...">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search Voucher, Requestor, Company, Paid To..."
+                >
 
                 <button type="button" id="searchBtn">
                     Search
@@ -53,15 +55,42 @@
 
             <p id="searchMessage"></p>
 
-            <tbody id="voucherTableBody">
-            </tbody>
-        </table>
+            <p id="voucherMessage">Loading vouchers...</p>
+
+            <!-- VOUCHER TABLE -->
+
+            <div class="table-wrapper">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Voucher Number</th>
+                            <th>Requestor</th>
+                            <th>Company</th>
+                            <th>Date</th>
+                            <th>Paid To</th>
+                            <th>Amount</th>
+                            <th>Payment Mode</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="voucherTableBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
 
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script type="module" src="view-vouchers.js"></script>
 
+    <script type="module" src="view-vouchers.js"></script>
 
 </body>
 

@@ -23,10 +23,40 @@ const editVoucherId = params.get("id");
 let existingVoucherNumber = "";
 let editDataLoaded = !editVoucherId;
 
+// Preserve existing admin approval information
+let existingApprovalData = {
+    approvedBy: "",
+    approvalDate: null
+};
 
-// Load Existing Voucher Data
+
+// FORMAT APPROVAL DATE
+
+function formatApprovalDate(value) {
+
+    if (!value) return "";
+
+    let date;
+
+    if (typeof value.toDate === "function") {
+        date = value.toDate();
+    } else {
+        date = new Date(value);
+    }
+
+    if (isNaN(date.getTime())) return "";
+
+    return date.toLocaleDateString("en-IN");
+
+}
+
+
+// LOAD EXISTING VOUCHER
+
 async function loadVoucherForEdit(voucherId) {
+
     try {
+
         const voucherRef = doc(db, "payment_vouchers", voucherId);
         const voucherSnap = await getDoc(voucherRef);
 
@@ -39,7 +69,14 @@ async function loadVoucherForEdit(voucherId) {
 
         existingVoucherNumber = voucher.voucherNumber || "";
 
+        // Preserve admin approval information
+        existingApprovalData = {
+            approvedBy: voucher.approvedBy || "",
+            approvalDate: voucher.approvalDate || null
+        };
+
         const fields = {
+
             voucherNumber: existingVoucherNumber,
             requestor: voucher.requestor,
             company: voucher.company,
@@ -53,17 +90,18 @@ async function loadVoucherForEdit(voucherId) {
             ifsc: voucher.ifsc,
             branch: voucher.branch,
             checkedBy: voucher.checkedBy,
-            checkedDate: voucher.checkedDate,
-            approvedBy: voucher.approvedBy,
-            approvedDate: voucher.approvedDate
+            checkedDate: voucher.checkedDate
+
         };
 
         for (const id in fields) {
+
             const element = document.getElementById(id);
 
             if (element) {
                 element.value = fields[id] ?? "";
             }
+
         }
 
         const paymentMode = document.querySelector(
@@ -86,26 +124,37 @@ async function loadVoucherForEdit(voucherId) {
             "Edit Mode: Existing voucher loaded successfully.";
 
     } catch (error) {
+
         console.error(error);
-        message.textContent = "Error loading voucher: " + error.message;
+
+        message.textContent =
+            "Error loading voucher: " + error.message;
+
     }
+
 }
 
 
-// Check Login
+// CHECK LOGIN
+
 onAuthStateChanged(auth, async (user) => {
+
     if (!user) {
+
         window.location.href = "login.html";
         return;
+
     }
 
     if (editVoucherId) {
         await loadVoucherForEdit(editVoucherId);
     }
+
 });
 
 
-// Submit Voucher
+// SUBMIT VOUCHER
+
 paymentForm.addEventListener("submit", async function (event) {
 
     event.preventDefault();
@@ -115,8 +164,12 @@ paymentForm.addEventListener("submit", async function (event) {
     );
 
     if (!editDataLoaded) {
-        message.textContent = "Please wait, voucher data is loading.";
+
+        message.textContent =
+            "Please wait, voucher data is loading.";
+
         return;
+
     }
 
     submitButton.disabled = true;
@@ -130,6 +183,8 @@ paymentForm.addEventListener("submit", async function (event) {
         if (!selectedPaymentMode) {
             throw new Error("Please select Payment Mode.");
         }
+
+        // USER-ENTERED VOUCHER INFORMATION
 
         const voucherData = {
 
@@ -147,10 +202,9 @@ paymentForm.addEventListener("submit", async function (event) {
             accountNo: document.getElementById("accountNo").value,
             ifsc: document.getElementById("ifsc").value,
             branch: document.getElementById("branch").value,
+
             checkedBy: document.getElementById("checkedBy").value,
-            checkedDate: document.getElementById("checkedDate").value,
-            approvedBy: document.getElementById("approvedBy").value,
-            approvedDate: document.getElementById("approvedDate").value
+            checkedDate: document.getElementById("checkedDate").value
 
         };
 
@@ -159,27 +213,35 @@ paymentForm.addEventListener("submit", async function (event) {
 
 
         // EDIT EXISTING VOUCHER
+
         if (editVoucherId) {
 
             docRef = doc(db, "payment_vouchers", editVoucherId);
 
             voucherNumber = existingVoucherNumber;
 
-            // Existing Approval Status remains unchanged
+            // Do not update approvedBy or approvalDate here.
+            // Existing admin approval information remains unchanged.
+
             await updateDoc(docRef, {
+
                 ...voucherData,
                 updatedAt: serverTimestamp()
+
             });
 
-            message.textContent = "Voucher updated successfully!";
+            message.textContent =
+                "Voucher updated successfully!";
 
         }
 
 
         // CREATE NEW VOUCHER
+
         else {
 
-            const year = new Date().getFullYear();
+            // const year = new Date().getFullYear();
+            const year = 2027;
 
             const counterRef = doc(
                 db,
@@ -212,8 +274,11 @@ paymentForm.addEventListener("submit", async function (event) {
 
                     voucherNumber: voucherNumber,
 
-                    // Approval Workflow
                     status: "Pending",
+
+                    // Approval information is controlled by Admin
+                    approvedBy: "",
+                    approvalDate: null,
 
                     userId: auth.currentUser.uid,
                     userEmail: auth.currentUser.email,
@@ -231,6 +296,7 @@ paymentForm.addEventListener("submit", async function (event) {
 
 
         // UPDATE VOUCHER PREVIEW
+
         const previewFields = {
 
             vVoucherNumber: voucherNumber,
@@ -246,14 +312,19 @@ paymentForm.addEventListener("submit", async function (event) {
             vAccount: voucherData.accountNo,
             vIFSC: voucherData.ifsc,
             vBranch: voucherData.branch,
+
             vCheckedBy: voucherData.checkedBy,
             vCheckedDate: voucherData.checkedDate,
-            vApprovedBy: voucherData.approvedBy,
-            vApprovedDate: voucherData.approvedDate
+
+            vApprovedBy: existingApprovalData.approvedBy,
+            vApprovedDate: formatApprovalDate(
+                existingApprovalData.approvalDate
+            )
 
         };
 
-        document.getElementById("voucherNumber").value = voucherNumber;
+        document.getElementById("voucherNumber").value =
+            voucherNumber;
 
         for (const id in previewFields) {
 
@@ -261,13 +332,13 @@ paymentForm.addEventListener("submit", async function (event) {
 
             if (element) {
                 element.textContent = previewFields[id] ?? "";
-            } else {
-                console.error("HTML element not found:", id);
             }
 
         }
 
-        document.getElementById("voucherPreview").style.display = "block";
+        document.getElementById("voucherPreview").style.display =
+            "block";
+
         paymentForm.style.display = "none";
 
         submitButton.disabled = false;

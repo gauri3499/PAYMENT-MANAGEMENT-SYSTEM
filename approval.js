@@ -34,7 +34,6 @@ onAuthStateChanged(auth, async (user) => {
         if (!roleSnap.exists() || roleSnap.data().role !== "admin") {
 
             message.textContent = "Access Denied! Admin only.";
-
             tableBody.innerHTML = "";
 
             return;
@@ -163,17 +162,29 @@ tableBody.addEventListener("click", async (event) => {
             voucherId
         );
 
-        await updateDoc(voucherRef, {
+        let updateData = {};
 
-            status: newStatus,
+        if (newStatus === "Approved") {
 
-            approvedBy: user.email,
+            updateData = {
+                status: "Approved",
+                approvedBy: user.email,
+                approvalDate: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            };
 
-            approvalDate: serverTimestamp(),
+        } else if (newStatus === "Rejected") {
 
-            updatedAt: serverTimestamp()
+            updateData = {
+                status: "Rejected",
+                rejectedBy: user.email,
+                rejectionDate: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            };
 
-        });
+        }
+
+        await updateDoc(voucherRef, updateData);
 
         alert("Voucher " + newStatus + " successfully!");
 
